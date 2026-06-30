@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7A1C2A">
+<meta name="description" content="24 offline calculators for loans, investments, tax and quick maths. No ads, no sign-in.">
+<meta name="application-name" content="Finance Desk">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finance Desk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<title>Finance Desk — Advisor's Toolkit</title>
+<style>
+  :root{
+    --paper:#F4EFE8; --surface:#FFFFFF; --ink:#231E25; --muted:#857C88; --muted2:#A79EAA;
+    --line:#E7DED3; --maroon:#7A1C2A; --maroon-d:#5E1420; --saffron:#E0871C; --saffron-soft:#FBEAD0;
+    --green:#1F7A4D; --green-soft:#E7F5EC; --red:#B23A2E; --blue:#33567A; --blue-soft:#E9EEF4;
+    --shadow:0 1px 2px rgba(40,25,30,.05),0 6px 20px rgba(40,25,30,.07);
+    --safe:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper); color:var(--ink); font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(72px + var(--safe));}
+  .num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum"}
+  /* header */
+  header{position:sticky; top:0; z-index:40; background:linear-gradient(160deg,var(--maroon),var(--maroon-d));
+    color:#fff; padding:14px 14px; padding-top:calc(14px + env(safe-area-inset-top,0px)); box-shadow:0 2px 14px rgba(94,20,32,.28); display:flex; align-items:center; gap:12px;}
+  .back{width:34px;height:34px;border-radius:9px;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:0 0 auto;display:none;place-items:center}
+  .back.show{display:grid}
+  .htitle{font-family:Georgia,serif;font-size:18px;font-weight:600;letter-spacing:.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hsub{font-size:11px;opacity:.75;letter-spacing:.4px;text-transform:uppercase}
+  .mark{width:32px;height:32px;border-radius:8px;background:var(--saffron);display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:17px;color:var(--maroon-d);flex:0 0 auto}
+  main{max-width:600px;margin:0 auto;padding:14px}
+  .view{display:none;animation:fade .22s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  /* home / category tiles */
+  .section-label{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--maroon);margin:18px 4px 10px;display:flex;align-items:center;gap:8px}
+  .section-label:first-child{margin-top:6px}
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;display:flex;flex-direction:column;gap:6px;min-height:88px}
+  .tile:active{transform:scale(.97)}
+  .tile .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#fff}
+  .tile .tt{font-weight:600;font-size:14px;line-height:1.25}
+  .tile .td{font-size:11.5px;color:var(--muted);line-height:1.3}
+  .ic.l{background:var(--maroon)} .ic.i{background:var(--green)} .ic.t{background:var(--blue)} .ic.o{background:var(--saffron)}
+  .hero-card{background:linear-gradient(155deg,var(--maroon),var(--maroon-d));color:#fff;border-radius:16px;padding:18px;margin-bottom:6px}
+  .hero-card h2{font-family:Georgia,serif;margin:0 0 4px;font-size:19px}
+  .hero-card p{margin:0;font-size:13px;opacity:.85;line-height:1.4}
+  /* cards & inputs */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{font-family:Georgia,serif;font-size:17px;margin:0 0 3px;font-weight:600}
+  .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px;line-height:1.45}
+  label{display:block;font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.3px;margin:15px 0 5px;text-transform:uppercase}
+  .grp:first-child label,label.first{margin-top:0}
+  .field{position:relative}
+  .field .pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+  .field .suf{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+  input,select{width:100%;font:inherit;font-size:16px;padding:13px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none}
+  input.has-pre{padding-left:32px} input.has-suf{padding-right:34px}
+  input:focus,select:focus{outline:none;border-color:var(--maroon);box-shadow:0 0 0 3px rgba(122,28,42,.10)}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%23857C88' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 13px center;padding-right:32px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .inwords{font-size:12px;color:var(--saffron);font-weight:600;margin-top:5px;min-height:14px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:var(--line);padding:0;margin:12px 0 2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--maroon);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--maroon);cursor:pointer}
+  .seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+  .seg button{flex:1;background:none;border:none;font:inherit;font-size:13.5px;font-weight:600;padding:11px 6px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--maroon);color:#fff}
+  .btns{display:flex;gap:10px;margin-top:18px}
+  .btn{flex:1;font:inherit;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase;padding:14px;border-radius:12px;cursor:pointer;border:1px solid var(--maroon);transition:transform .08s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--maroon);color:#fff} .btn-ghost{background:#fff;color:var(--maroon)}
+  .btn-sm{padding:10px 14px;font-size:12.5px}
+  .err{color:var(--red);font-size:12.5px;margin-top:10px;font-weight:600;min-height:15px}
+  details.adv{border:1px solid var(--line);border-radius:12px;padding:0 13px;margin-top:14px;background:#FCFAF7}
+  details.adv summary{cursor:pointer;font-weight:700;font-size:12.5px;padding:13px 0;color:var(--maroon);list-style:none;text-transform:uppercase;letter-spacing:.3px}
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::before{content:"＋ ";font-weight:700}
+  details.adv[open] summary::before{content:"－ "}
+  /* results */
+  .result-hero{background:linear-gradient(155deg,#fff,#FCF6EE);border:1px solid var(--saffron-soft)}
+  .reslabel{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .big{font-family:Georgia,serif;font-size:36px;font-weight:600;color:var(--maroon);line-height:1.05;margin:3px 0}
+  .big small{font-size:18px;color:var(--ink);font-weight:400}
+  .grid3{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+  .grid3 div{background:#fff;padding:12px}
+  .grid3 .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+  .grid3 .v{font-size:17px;font-weight:600;margin-top:3px}
+  .grid3 .v.int{color:var(--red)} .grid3 .v.pri{color:var(--blue)} .grid3 .v.gn{color:var(--green)}
+  .splitwrap{display:flex;align-items:center;gap:16px;margin-top:8px}
+  .legend{font-size:13px;flex:1}
+  .legend .li{display:flex;align-items:center;gap:8px;margin:7px 0}
+  .dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto;display:inline-block}
+  .legend .amt{margin-left:auto;font-weight:600}
+  .savings{background:var(--green-soft);border:1px solid #CDE9D8;border-radius:12px;padding:14px;margin-top:14px}
+  .savings .big2{font-family:Georgia,serif;font-size:26px;color:var(--green);font-weight:600}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .cmpgrid>div{background:#fff;padding:11px 12px;display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px solid var(--line)}
+  .cmpgrid{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .cmpgrid>div:last-child{border-bottom:none}
+  .cmpgrid .lab{color:var(--muted);font-weight:600}
+  .winner{color:var(--green);font-weight:700}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--saffron-soft);color:var(--maroon-d)}
+  .pill.gn{background:var(--green-soft);color:var(--green)}
+  /* table */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+  th,td{padding:9px 10px;text-align:right;white-space:nowrap}
+  th{background:#FBF7F1;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0}
+  th:first-child,td:first-child{text-align:left}
+  tbody tr:nth-child(odd){background:#FCFAF7}
+  td.int{color:var(--red)} td.pri{color:var(--blue)}
+  .empty{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 8px}
+  .barchart{width:100%;height:auto}
+  .scn{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+  .scn .nm{font-weight:700;color:var(--maroon);margin-bottom:8px}
+  .scn .x{position:absolute;top:8px;right:10px;color:var(--muted);cursor:pointer;font-size:20px;background:none;border:none;line-height:1}
+  .addbtn{width:100%;padding:12px;border:1px dashed var(--maroon);color:var(--maroon);background:#fff;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;text-transform:uppercase;font-size:12.5px;letter-spacing:.3px}
+  .saveitem{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .saveitem .meta{font-size:12px;color:var(--muted)} .saveitem .nm{font-weight:600}
+  /* bottom nav */
+  .bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:var(--safe);box-shadow:0 -2px 14px rgba(40,25,30,.07)}
+  .bottomnav button{flex:1;background:none;border:none;font:inherit;padding:9px 4px 8px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600}
+  .bottomnav button.on{color:var(--maroon)}
+  .bottomnav .nic{width:24px;height:24px}
+  .footer{text-align:center;font-size:11px;color:var(--muted2);padding:6px 16px 0;line-height:1.5}
+  .sticky-cta{position:sticky;bottom:calc(72px + var(--safe));z-index:10}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backBtn" onclick="goBack()">‹</button>
+  <div class="mark" id="hmark">₹</div>
+  <div style="flex:1;min-width:0">
+    <div class="htitle" id="htitle">Finance Desk</div>
+    <div class="hsub" id="hsub">Advisor's Toolkit</div>
+  </div>
+</header>
+
+<main>
+<!-- ===================== HOME ===================== -->
+<section class="view active" id="home">
+  <div class="hero-card">
+    <h2>Your full finance toolkit</h2>
+    <p>24 calculators for loans, investments, tax and quick maths — works fully offline, no ads, no sign-in.</p>
+  </div>
+  <div class="section-label">Loans &amp; Credit</div>
+  <div class="tiles" id="tiles-loans"></div>
+  <div class="section-label">Investments &amp; Savings</div>
+  <div class="tiles" id="tiles-invest"></div>
+  <div class="section-label">Tax &amp; Salary</div>
+  <div class="tiles" id="tiles-tax"></div>
+  <div class="section-label">Quick Tools</div>
+  <div class="tiles" id="tiles-tools"></div>
+  <div class="footer">A tool made by Chitranjan Sharma<br>Finance Desk · offline · figures are indicative — confirm against bank sanction terms &amp; the latest circular.</div>
+</section>
+
+<!-- category landing pages -->
+<section class="view" id="cat-loans"><div class="section-label">Loans &amp; Credit</div><div class="tiles" id="cat-tiles-loans"></div></section>
+<section class="view" id="cat-invest"><div class="section-label">Investments &amp; Savings</div><div class="tiles" id="cat-tiles-invest"></div></section>
+<section class="view" id="cat-tax"><div class="section-label">Tax &amp; Salary</div><div class="tiles" id="cat-tiles-tax"></div></section>
+<section class="view" id="cat-tools"><div class="section-label">Quick Tools</div><div class="tiles" id="cat-tiles-tools"></div></section>
+
+<!-- ===================== EMI ===================== -->
+<section class="view" id="v-emi">
+  <div class="card">
+    <h2>EMI Calculator</h2>
+    <p class="hint">Pick what to solve for, fill the rest. Sliders for quick what-ifs.</p>
+    <label class="first">Solve for</label>
+    <select id="solveFor" onchange="syncSolveFor()">
+      <option value="emi">Monthly Repayment (EMI)</option>
+      <option value="amount">Loan Amount</option>
+      <option value="rate">Annual Interest Rate (%)</option>
+      <option value="term">Loan Term</option>
+    </select>
+    <div id="f_amount" class="grp"><label>Loan Amount</label>
+      <div class="field"><span class="pre">₹</span><input class="has-pre num" id="amount" inputmode="numeric" placeholder="e.g. 4000000" oninput="bindSlider('amount','amountR',inWordsSet)"></div>
+      <input type="range" id="amountR" min="50000" max="50000000" step="50000" oninput="$('amount').value=this.value;inWordsSet()">
+      <div class="inwords" id="amountWords"></div>
+    </div>
+    <div id="f_rate" class="grp"><label>Annual Interest Rate</label>
+      <div class="field"><input class="has-suf num" id="rate" inputmode="decimal" placeholder="e.g. 8.40" oninput="bindSlider('rate','rateR')"><span class="suf">%</span></div>
+      <input type="range" id="rateR" min="5" max="24" step="0.05" oninput="$('rate').value=this.value">
+    </div>
+    <div id="f_term" class="grp"><label>Loan Term</label>
+      <div class="row">
+        <input class="num" id="term" inputmode="numeric" placeholder="e.g. 20" oninput="bindSlider('term','termR')">
+        <select id="termUnit" style="flex:.7"><option value="years">Years</option><option value="months">Months</option></select>
+      </div>
+      <input type="range" id="termR" min="1" max="30" step="1" oninput="$('term').value=this.value">
+    </div>
+    <div id="f_emi" class="grp"><label>Monthly Repayment (EMI)</label>
+      <div class="field"><span class="pre">₹</span><input class="has-pre num" id="emiIn" inputmode="numeric" placeholder="known EMI"></div>
+    </div>
+    <details class="adv">
+      <summary>Advanced</summary>
+      <label class="first">Loan start date</label><input type="date" id="startDate">
+      <label>Moratorium / EMI holiday (months)</label>
+      <div class="row"><input class="num" id="moratorium" inputmode="numeric" placeholder="0">
+        <select id="moratType" style="flex:1.5"><option value="none">No holiday</option><option value="interest">Pay interest only</option><option value="full">Full holiday (interest adds on)</option></select></div>
+      <label>Rate revision (optional)</label>
+      <div class="row"><div class="field"><input class="has-suf num" id="revRate" inputmode="decimal" placeholder="new"><span class="suf">%</span></div><input class="num" id="revAfter" inputmode="numeric" placeholder="after month #"></div>
+      <div style="height:12px"></div>
+    </details>
+    <div class="err" id="emiErr"></div>
+    <div class="btns"><button class="btn btn-ghost" onclick="resetEMI()">Reset</button><button class="btn btn-primary" onclick="calcEMI()">Calculate</button></div>
+  </div>
+  <div class="card result-hero" id="emiResult" style="display:none">
+    <div class="reslabel" id="heroLabel">Monthly Repayment (EMI)</div>
+    <div class="big"><small id="heroPre">₹</small> <span id="heroVal" class="num">0</span></div>
+    <div class="grid3">
+      <div><div class="k">Principal</div><div class="v pri num" id="rPrincipal">₹0</div></div>
+      <div><div class="k">Total Interest</div><div class="v int num" id="rInterest">₹0</div></div>
+      <div><div class="k">Total Payable</div><div class="v num" id="rTotal">₹0</div></div>
+      <div><div class="k">Tenure</div><div class="v num" id="rTenure">0</div></div>
+    </div>
+    <div class="splitwrap" style="margin-top:16px">
+      <div id="donut"></div>
+      <div class="legend">
+        <div class="li"><span class="dot" style="background:var(--blue)"></span> Principal <span class="amt num" id="lPri">₹0</span></div>
+        <div class="li"><span class="dot" style="background:var(--red)"></span> Interest <span class="amt num" id="lInt">₹0</span></div>
+        <div class="li" style="border-top:1px solid var(--line);padding-top:9px"><span style="font-size:12px;color:var(--muted)">Interest is <b id="iPct" class="num">0%</b> of repayments</span></div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn btn-ghost btn-sm" onclick="saveCurrent()">Save</button>
+      <button class="btn btn-ghost btn-sm" onclick="openCalc('schedule')">Schedule</button>
+      <button class="btn btn-ghost btn-sm" onclick="openCalc('charts')">Charts</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SCHEDULE ===================== -->
+<section class="view" id="v-schedule">
+  <div class="card">
+    <h2>Amortization Schedule</h2>
+    <p class="hint">Uses the loan from the EMI Calculator.</p>
+    <div class="seg" id="schedSeg">
+      <button class="on" data-mode="yearly">Yearly</button><button data-mode="monthly">Monthly</button>
+    </div>
+    <div class="btns"><button class="btn btn-ghost btn-sm" onclick="exportCSV()">Export CSV</button><button class="btn btn-ghost btn-sm" onclick="window.print()">Print / PDF</button></div>
+  </div>
+  <div class="card">
+    <div class="empty" id="schedEmpty">Run a calculation in EMI Calculator first.</div>
+    <div class="tablewrap" id="schedTableWrap" style="display:none"><table id="schedTable"></table></div>
+    <div class="note" id="schedCap" style="text-align:center"></div>
+  </div>
+</section>
+
+<!-- ===================== CHARTS ===================== -->
+<section class="view" id="v-charts">
+  <div class="card">
+    <h2>Repayment over time</h2>
+    <p class="hint">Balance decay and the yearly principal-interest mix.</p>
+    <div class="empty" id="chartEmpty">Run a calculation in EMI Calculator first.</div>
+    <div id="chartArea" style="display:none">
+      <div class="reslabel" style="margin-bottom:6px">Outstanding balance</div><div id="lineChart"></div>
+      <div class="reslabel" style="margin:20px 0 6px">Yearly: principal vs interest</div><div id="stackChart"></div>
+      <div class="note"><span class="dot" style="background:var(--blue)"></span> Principal &nbsp; <span class="dot" style="background:var(--red)"></span> Interest</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PREPAY ===================== -->
+<section class="view" id="v-prepay">
+  <div class="card">
+    <h2>Prepayment Analysis</h2>
+    <p class="hint">Interest saved and time cut. Uses the loan from EMI Calculator.</p>
+    <div class="err" id="prepayBase"></div>
+    <label class="first">One-time prepayment</label>
+    <div class="row"><div class="field"><span class="pre">₹</span><input class="has-pre num" id="ppLump" inputmode="numeric" placeholder="amount"></div><input class="num" id="ppLumpMonth" inputmode="numeric" placeholder="at month #"></div>
+    <label>Extra every month</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="ppMonthly" inputmode="numeric" placeholder="extra per EMI"></div>
+    <label>Apply saving as</label>
+    <div class="seg" id="ppMode"><button class="on" data-m="tenure">Reduce tenure</button><button data-m="emi">Reduce EMI</button></div>
+    <div class="err" id="prepayErr"></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcPrepay()">Calculate saving</button></div>
+    <div id="prepayOut" style="display:none">
+      <div class="savings"><div class="reslabel">Interest you save</div><div class="big2 num" id="ppSaved">₹0</div><div class="note num" id="ppSummary"></div></div>
+      <div class="cmpgrid" style="margin-top:12px">
+        <div><span class="lab">Original total interest</span><span class="num" id="ppOldInt">₹0</span></div>
+        <div><span class="lab">New total interest</span><span class="num" id="ppNewInt">₹0</span></div>
+        <div><span class="lab">Original tenure</span><span class="num" id="ppOldTen">0</span></div>
+        <div><span class="lab">New tenure</span><span class="num" id="ppNewTen">0</span></div>
+        <div><span class="lab">New EMI</span><span class="num" id="ppNewEmi">—</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ELIGIBILITY ===================== -->
+<section class="view" id="v-eligibility">
+  <div class="card">
+    <h2>Home Loan Eligibility</h2>
+    <p class="hint">FOIR-based eligibility with an LTV cross-check.</p>
+    <label class="first">Net monthly income (all applicants)</label>
+    <div class="field"><span class="pre">₹</span><input class="has-pre num" id="elIncome" inputmode="numeric" placeholder="e.g. 90000" oninput="elWords()"></div>
+    <div class="inwords" id="elIncomeWords"></div>
+    <label>Existing monthly obligations</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="elOblig" inputmode="numeric" placeholder="EMIs, etc."></div>
+    <label>FOIR · Rate · Tenure</label>
+    <div class="row">
+      <div class="field"><input class="has-suf num" id="elFoir" inputmode="numeric" value="55"><span class="suf">%</span></div>
+      <div class="field"><input class="has-suf num" id="elRate" inputmode="decimal" placeholder="rate"><span class="suf">%</span></div>
+      <div class="field"><input class="has-suf num" id="elTerm" inputmode="numeric" placeholder="yrs"><span class="suf">y</span></div>
+    </div>
+    <details class="adv"><summary>LTV cross-check</summary>
+      <label class="first">Property / agreement value</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="elProp" inputmode="numeric" placeholder="optional"></div>
+      <label>Max LTV allowed</label><div class="field"><input class="has-suf num" id="elLtv" inputmode="numeric" placeholder="e.g. 80"><span class="suf">%</span></div><div style="height:12px"></div>
+    </details>
+    <div class="err" id="elErr"></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcEligibility()">Check eligibility</button></div>
+    <div id="elOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Maximum eligible loan</div><div class="big"><small>₹</small> <span id="elMaxLoan" class="num">0</span></div><div class="inwords" id="elMaxWords"></div></div>
+      <div class="cmpgrid" style="margin-top:12px">
+        <div><span class="lab">EMI capacity</span><span class="num" id="elCap">₹0</span></div>
+        <div><span class="lab">By FOIR (income)</span><span class="num" id="elByFoir">₹0</span></div>
+        <div id="elLtvRow" style="display:none"><span class="lab">By LTV (property)</span><span class="num" id="elByLtv">₹0</span></div>
+        <div><span class="lab">Limiting factor</span><span class="num" id="elBind">FOIR</span></div>
+      </div>
+      <div class="note" id="elNote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COMPARE ===================== -->
+<section class="view" id="v-compare">
+  <div class="card">
+    <h2>Compare Loans</h2>
+    <p class="hint">Up to four scenarios — bank vs bank, or tenure vs tenure.</p>
+    <div id="scnList"></div>
+    <button class="addbtn" onclick="addScenario()">＋ Add scenario</button>
+    <div class="err" id="cmpErr"></div>
+    <div class="btns"><button class="btn btn-primary" onclick="runCompare()">Compare</button></div>
+  </div>
+  <div class="card" id="cmpOut" style="display:none"><h2>Result</h2><div id="cmpResult"></div><div class="note">Lowest total interest in green.</div></div>
+</section>
+
+<!-- ===================== FLAT vs REDUCING ===================== -->
+<section class="view" id="v-flat">
+  <div class="card">
+    <h2>Flat ⇄ Reducing Rate</h2>
+    <p class="hint">Expose the true cost of a "flat rate" quote — the classic DSA reveal. Also computes APR with processing fee.</p>
+    <label class="first">Direction</label>
+    <div class="seg" id="flatDir"><button class="on" data-d="f2r">Flat → Reducing</button><button data-d="r2f">Reducing → Flat</button></div>
+    <label>Loan amount · Rate · Tenure</label>
+    <div class="row">
+      <div class="field"><span class="pre">₹</span><input class="has-pre num" id="flAmt" inputmode="numeric" placeholder="amount"></div>
+      <div class="field"><input class="has-suf num" id="flRate" inputmode="decimal" placeholder="rate"><span class="suf">%</span></div>
+      <div class="field"><input class="has-suf num" id="flTerm" inputmode="numeric" placeholder="yrs"><span class="suf">y</span></div>
+    </div>
+    <label>Processing fee (for APR)</label>
+    <div class="row"><div class="field"><span class="pre">₹</span><input class="has-pre num" id="flFee" inputmode="numeric" placeholder="amount, optional"></div></div>
+    <div class="err" id="flErr"></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcFlat()">Convert</button></div>
+    <div id="flOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel" id="flLabel">Equivalent reducing rate</div><div class="big"><span id="flMain" class="num">0</span><small>%</small></div></div>
+      <div class="cmpgrid" style="margin-top:12px">
+        <div><span class="lab">Monthly EMI</span><span class="num" id="flEmi">₹0</span></div>
+        <div><span class="lab">Total interest</span><span class="num" id="flInt">₹0</span></div>
+        <div><span class="lab">Total payable</span><span class="num" id="flTotal">₹0</span></div>
+        <div id="flAprRow"><span class="lab">Effective APR (with fee)</span><span class="num" id="flApr">—</span></div>
+      </div>
+      <div class="note" id="flNote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BALANCE TRANSFER ===================== -->
+<section class="view" id="v-bt">
+  <div class="card">
+    <h2>Balance Transfer</h2>
+    <p class="hint">Should the client switch lenders? Net saving after the transfer cost.</p>
+    <label class="first">Outstanding principal</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="btBal" inputmode="numeric" placeholder="current balance"></div>
+    <label>Current rate · Remaining tenure</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="btOldRate" inputmode="decimal" placeholder="old %"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="btTenure" inputmode="numeric" placeholder="months left"><span class="suf">m</span></div></div>
+    <label>New rate offered</label><div class="field"><input class="has-suf num" id="btNewRate" inputmode="decimal" placeholder="new %"><span class="suf">%</span></div>
+    <label>Switching cost (fee + charges)</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="btFee" inputmode="numeric" placeholder="processing fee etc."></div>
+    <div class="err" id="btErr"></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcBT()">Compare</button></div>
+    <div id="btOut" style="display:none">
+      <div class="savings"><div class="reslabel">Net saving by switching</div><div class="big2 num" id="btSaved">₹0</div><div class="note" id="btVerdict"></div></div>
+      <div class="cmpgrid" style="margin-top:12px">
+        <div><span class="lab">Current EMI</span><span class="num" id="btOldEmi">₹0</span></div>
+        <div><span class="lab">New EMI</span><span class="num" id="btNewEmi">₹0</span></div>
+        <div><span class="lab">Interest if you stay</span><span class="num" id="btOldInt">₹0</span></div>
+        <div><span class="lab">Interest after switch</span><span class="num" id="btNewInt">₹0</span></div>
+        <div><span class="lab">Switching cost</span><span class="num" id="btFeeOut">₹0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SIP ===================== -->
+<section class="view" id="v-sip">
+  <div class="card">
+    <h2>SIP Calculator</h2>
+    <p class="hint">Future value of a monthly mutual-fund investment.</p>
+    <label class="first">Monthly investment</label>
+    <div class="field"><span class="pre">₹</span><input class="has-pre num" id="sipP" inputmode="numeric" placeholder="e.g. 10000" oninput="bindSlider('sipP','sipPR')"></div>
+    <input type="range" id="sipPR" min="500" max="200000" step="500" oninput="$('sipP').value=this.value">
+    <label>Expected return (p.a.)</label>
+    <div class="field"><input class="has-suf num" id="sipR" inputmode="decimal" value="12" oninput="bindSlider('sipR','sipRR')"><span class="suf">%</span></div>
+    <input type="range" id="sipRR" min="4" max="25" step="0.5" value="12" oninput="$('sipR').value=this.value">
+    <label>Period (years)</label>
+    <div class="field"><input class="has-suf num" id="sipY" inputmode="numeric" value="10" oninput="bindSlider('sipY','sipYR')"><span class="suf">y</span></div>
+    <input type="range" id="sipYR" min="1" max="40" step="1" value="10" oninput="$('sipY').value=this.value">
+    <div class="btns"><button class="btn btn-primary" onclick="calcSIP()">Calculate</button></div>
+    <div id="sipOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Estimated corpus</div><div class="big"><small>₹</small> <span id="sipFV" class="num">0</span></div><div class="inwords" id="sipWords"></div></div>
+      <div class="grid3"><div><div class="k">Invested</div><div class="v pri num" id="sipInv">₹0</div></div><div><div class="k">Gains</div><div class="v gn num" id="sipGain">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STEP-UP SIP ===================== -->
+<section class="view" id="v-stepup">
+  <div class="card">
+    <h2>Step-up SIP</h2>
+    <p class="hint">Increase your SIP every year — models a rising income.</p>
+    <label class="first">Starting monthly SIP</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="suP" inputmode="numeric" placeholder="e.g. 10000"></div>
+    <label>Annual step-up · Return · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="suStep" inputmode="decimal" value="10"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="suR" inputmode="decimal" value="12"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="suY" inputmode="numeric" value="10"><span class="suf">y</span></div></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcStepUp()">Calculate</button></div>
+    <div id="suOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Estimated corpus</div><div class="big"><small>₹</small> <span id="suFV" class="num">0</span></div><div class="inwords" id="suWords"></div></div>
+      <div class="grid3"><div><div class="k">Invested</div><div class="v pri num" id="suInv">₹0</div></div><div><div class="k">Gains</div><div class="v gn num" id="suGain">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LUMPSUM ===================== -->
+<section class="view" id="v-lumpsum">
+  <div class="card">
+    <h2>Lumpsum Calculator</h2>
+    <p class="hint">Growth of a one-time investment.</p>
+    <label class="first">Investment amount</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="luP" inputmode="numeric" placeholder="e.g. 500000"></div>
+    <label>Return · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="luR" inputmode="decimal" value="12"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="luY" inputmode="numeric" value="10"><span class="suf">y</span></div></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcLump()">Calculate</button></div>
+    <div id="luOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Maturity value</div><div class="big"><small>₹</small> <span id="luFV" class="num">0</span></div><div class="inwords" id="luWords"></div></div>
+      <div class="grid3"><div><div class="k">Invested</div><div class="v pri num" id="luInv">₹0</div></div><div><div class="k">Gains</div><div class="v gn num" id="luGain">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== GOAL SIP ===================== -->
+<section class="view" id="v-goal">
+  <div class="card">
+    <h2>Goal Planner</h2>
+    <p class="hint">How much to invest monthly to reach a target.</p>
+    <label class="first">Target amount</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="goTarget" inputmode="numeric" placeholder="e.g. 10000000" oninput="goWords()"></div>
+    <div class="inwords" id="goWordsOut"></div>
+    <label>Return · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="goR" inputmode="decimal" value="12"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="goY" inputmode="numeric" value="15"><span class="suf">y</span></div></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcGoal()">Calculate</button></div>
+    <div id="goOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Monthly SIP needed</div><div class="big"><small>₹</small> <span id="goSIP" class="num">0</span></div></div>
+      <div class="grid3"><div><div class="k">Lumpsum alternative</div><div class="v pri num" id="goLump">₹0</div></div><div><div class="k">Total invested via SIP</div><div class="v num" id="goInv">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SWP ===================== -->
+<section class="view" id="v-swp">
+  <div class="card">
+    <h2>SWP Calculator</h2>
+    <p class="hint">Systematic withdrawal — how long a corpus lasts.</p>
+    <label class="first">Corpus</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="swP" inputmode="numeric" placeholder="e.g. 5000000"></div>
+    <label>Monthly withdrawal · Return</label>
+    <div class="row"><div class="field"><span class="pre">₹</span><input class="has-pre num" id="swW" inputmode="numeric" placeholder="e.g. 30000"></div><div class="field"><input class="has-suf num" id="swR" inputmode="decimal" value="8"><span class="suf">%</span></div></div>
+    <div class="err" id="swErr"></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcSWP()">Calculate</button></div>
+    <div id="swOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel" id="swLabel">Corpus lasts</div><div class="big"><span id="swMain" class="num">0</span></div></div>
+      <div class="grid3"><div><div class="k">Total withdrawn</div><div class="v num" id="swTot">₹0</div></div><div><div class="k">Balance at end</div><div class="v num" id="swEnd">₹0</div></div></div>
+      <div class="note" id="swNote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FD ===================== -->
+<section class="view" id="v-fd">
+  <div class="card">
+    <h2>FD Calculator</h2>
+    <p class="hint">Fixed deposit maturity (quarterly compounding).</p>
+    <label class="first">Deposit amount</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="fdP" inputmode="numeric" placeholder="e.g. 200000"></div>
+    <label>Rate · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="fdR" inputmode="decimal" value="7"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="fdY" inputmode="decimal" value="5"><span class="suf">y</span></div></div>
+    <label>Compounding</label>
+    <select id="fdComp"><option value="4">Quarterly</option><option value="12">Monthly</option><option value="2">Half-yearly</option><option value="1">Yearly</option></select>
+    <div class="btns"><button class="btn btn-primary" onclick="calcFD()">Calculate</button></div>
+    <div id="fdOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Maturity value</div><div class="big"><small>₹</small> <span id="fdM" class="num">0</span></div></div>
+      <div class="grid3"><div><div class="k">Principal</div><div class="v pri num" id="fdPr">₹0</div></div><div><div class="k">Interest earned</div><div class="v gn num" id="fdInt">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RD ===================== -->
+<section class="view" id="v-rd">
+  <div class="card">
+    <h2>RD Calculator</h2>
+    <p class="hint">Recurring deposit maturity.</p>
+    <label class="first">Monthly deposit</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="rdP" inputmode="numeric" placeholder="e.g. 5000"></div>
+    <label>Rate · Months</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="rdR" inputmode="decimal" value="7"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="rdM" inputmode="numeric" value="36"><span class="suf">m</span></div></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcRD()">Calculate</button></div>
+    <div id="rdOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Maturity value</div><div class="big"><small>₹</small> <span id="rdMv" class="num">0</span></div></div>
+      <div class="grid3"><div><div class="k">Deposited</div><div class="v pri num" id="rdDep">₹0</div></div><div><div class="k">Interest earned</div><div class="v gn num" id="rdInt">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PPF ===================== -->
+<section class="view" id="v-ppf">
+  <div class="card">
+    <h2>PPF Calculator</h2>
+    <p class="hint">Public Provident Fund — yearly deposit, compounded annually.</p>
+    <label class="first">Yearly deposit</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="ppfP" inputmode="numeric" value="150000"></div>
+    <label>Rate · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="ppfR" inputmode="decimal" value="7.1"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="ppfY" inputmode="numeric" value="15"><span class="suf">y</span></div></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcPPF()">Calculate</button></div>
+    <div id="ppfOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Maturity value</div><div class="big"><small>₹</small> <span id="ppfM" class="num">0</span></div><div class="inwords" id="ppfWords"></div></div>
+      <div class="grid3"><div><div class="k">Deposited</div><div class="v pri num" id="ppfDep">₹0</div></div><div><div class="k">Interest earned</div><div class="v gn num" id="ppfInt">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== INCOME TAX ===================== -->
+<section class="view" id="v-tax">
+  <div class="card">
+    <h2>Income Tax</h2>
+    <p class="hint">FY 2026-27 (AY 2027-28). Compares old vs new regime and tells you which wins.</p>
+    <label class="first">Gross annual income</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="txInc" inputmode="numeric" placeholder="e.g. 1500000" oninput="txWords()"></div>
+    <div class="inwords" id="txWordsOut"></div>
+    <label>Are you salaried? (standard deduction)</label>
+    <div class="seg" id="txSal"><button class="on" data-v="1">Salaried</button><button data-v="0">Non-salaried</button></div>
+    <label>Age</label>
+    <div class="seg" id="txAge"><button class="on" data-v="below">Below 60</button><button data-v="senior">60–80</button><button data-v="super">80+</button></div>
+    <details class="adv"><summary>Old-regime deductions</summary>
+      <label class="first">80C (PF, LIC, ELSS…)</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="tx80c" inputmode="numeric" placeholder="max 150000"></div>
+      <label>80D (health insurance)</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="tx80d" inputmode="numeric" placeholder=""></div>
+      <label>Home loan interest (24b)</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="tx24b" inputmode="numeric" placeholder="max 200000"></div>
+      <label>HRA + other exemptions</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="txOther" inputmode="numeric" placeholder=""></div>
+      <div style="height:12px"></div>
+    </details>
+    <div class="btns"><button class="btn btn-primary" onclick="calcTax()">Calculate</button></div>
+    <div id="txOut" style="display:none">
+      <div class="cmphead" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 10px">
+        <div style="font-weight:700;color:var(--maroon)">New regime</div><div style="font-weight:700;color:var(--blue)">Old regime</div>
+      </div>
+      <div class="tablewrap"><table style="min-width:0"><tbody id="txTable"></tbody></table></div>
+      <div class="savings" id="txVerdict" style="margin-top:14px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HRA ===================== -->
+<section class="view" id="v-hra">
+  <div class="card">
+    <h2>HRA Exemption</h2>
+    <p class="hint">How much house-rent allowance is tax-free (old regime).</p>
+    <label class="first">Basic salary + DA (monthly)</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="hraBasic" inputmode="numeric" placeholder="e.g. 40000"></div>
+    <label>HRA received · Rent paid (monthly)</label>
+    <div class="row"><div class="field"><span class="pre">₹</span><input class="has-pre num" id="hraRec" inputmode="numeric" placeholder="HRA"></div><div class="field"><span class="pre">₹</span><input class="has-pre num" id="hraRent" inputmode="numeric" placeholder="rent"></div></div>
+    <label>City type</label>
+    <div class="seg" id="hraCity"><button class="on" data-v="metro">Metro (50%)</button><button data-v="non">Non-metro (40%)</button></div>
+    <div class="err" id="hraErr"></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcHRA()">Calculate</button></div>
+    <div id="hraOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Exempt HRA (yearly)</div><div class="big"><small>₹</small> <span id="hraExempt" class="num">0</span></div></div>
+      <div class="cmpgrid" style="margin-top:12px">
+        <div><span class="lab">Actual HRA received</span><span class="num" id="hra1">₹0</span></div>
+        <div><span class="lab">Rent − 10% of basic</span><span class="num" id="hra2">₹0</span></div>
+        <div><span class="lab">50/40% of basic</span><span class="num" id="hra3">₹0</span></div>
+        <div><span class="lab">Taxable HRA</span><span class="num" id="hraTax">₹0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== GST ===================== -->
+<section class="view" id="v-gst">
+  <div class="card">
+    <h2>GST Calculator</h2>
+    <p class="hint">Add or remove GST, with CGST/SGST split.</p>
+    <label class="first">Mode</label>
+    <div class="seg" id="gstMode"><button class="on" data-m="add">Add GST</button><button data-m="rem">Remove GST</button></div>
+    <label>Amount · GST rate</label>
+    <div class="row"><div class="field"><span class="pre">₹</span><input class="has-pre num" id="gstAmt" inputmode="numeric" placeholder="amount"></div>
+      <select id="gstRate" style="flex:.8"><option>0.25</option><option>3</option><option>5</option><option selected>12</option><option>18</option><option>28</option></select></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcGST()">Calculate</button></div>
+    <div id="gstOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel" id="gstLabel">Total (incl. GST)</div><div class="big"><small>₹</small> <span id="gstTotal" class="num">0</span></div></div>
+      <div class="cmpgrid" style="margin-top:12px">
+        <div><span class="lab">Base amount</span><span class="num" id="gstBase">₹0</span></div>
+        <div><span class="lab">Total GST</span><span class="num" id="gstGst">₹0</span></div>
+        <div><span class="lab">CGST</span><span class="num" id="gstC">₹0</span></div>
+        <div><span class="lab">SGST</span><span class="num" id="gstS">₹0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COMPOUND ===================== -->
+<section class="view" id="v-ci">
+  <div class="card">
+    <h2>Compound Interest</h2>
+    <p class="hint">Growth with periodic compounding.</p>
+    <label class="first">Principal</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="ciP" inputmode="numeric" placeholder="e.g. 100000"></div>
+    <label>Rate · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="ciR" inputmode="decimal" value="8"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="ciY" inputmode="decimal" value="5"><span class="suf">y</span></div></div>
+    <label>Compounding</label>
+    <select id="ciComp"><option value="1">Yearly</option><option value="2">Half-yearly</option><option value="4">Quarterly</option><option value="12">Monthly</option></select>
+    <div class="btns"><button class="btn btn-primary" onclick="calcCI()">Calculate</button></div>
+    <div id="ciOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Maturity value</div><div class="big"><small>₹</small> <span id="ciM" class="num">0</span></div></div>
+      <div class="grid3"><div><div class="k">Principal</div><div class="v pri num" id="ciPr">₹0</div></div><div><div class="k">Interest</div><div class="v gn num" id="ciInt">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SIMPLE ===================== -->
+<section class="view" id="v-si">
+  <div class="card">
+    <h2>Simple Interest</h2>
+    <p class="hint">Flat interest on principal.</p>
+    <label class="first">Principal</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="siP" inputmode="numeric" placeholder="e.g. 100000"></div>
+    <label>Rate · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="siR" inputmode="decimal" value="10"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="siY" inputmode="decimal" value="3"><span class="suf">y</span></div></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcSI()">Calculate</button></div>
+    <div id="siOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0"><div class="reslabel">Total amount</div><div class="big"><small>₹</small> <span id="siM" class="num">0</span></div></div>
+      <div class="grid3"><div><div class="k">Principal</div><div class="v pri num" id="siPr">₹0</div></div><div><div class="k">Interest</div><div class="v gn num" id="siInt">₹0</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== INFLATION ===================== -->
+<section class="view" id="v-infl">
+  <div class="card">
+    <h2>Inflation Calculator</h2>
+    <p class="hint">What today's money will cost — and be worth — later.</p>
+    <label class="first">Today's amount</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="inP" inputmode="numeric" placeholder="e.g. 100000"></div>
+    <label>Inflation · Years</label>
+    <div class="row"><div class="field"><input class="has-suf num" id="inR" inputmode="decimal" value="6"><span class="suf">%</span></div><div class="field"><input class="has-suf num" id="inY" inputmode="numeric" value="10"><span class="suf">y</span></div></div>
+    <div class="btns"><button class="btn btn-primary" onclick="calcInfl()">Calculate</button></div>
+    <div id="inOut" style="display:none">
+      <div class="grid3" style="margin-top:16px">
+        <div><div class="k">Future cost of same goods</div><div class="v int num" id="inFuture">₹0</div></div>
+        <div><div class="k">Future worth of today's money</div><div class="v num" id="inWorth">₹0</div></div>
+      </div>
+      <div class="note" id="inNote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WORDS ===================== -->
+<section class="view" id="v-words">
+  <div class="card">
+    <h2>Amount in Words</h2>
+    <p class="hint">Indian format — handy for sanction letters and cheques.</p>
+    <label class="first">Amount</label><div class="field"><span class="pre">₹</span><input class="has-pre num" id="wAmt" inputmode="numeric" placeholder="e.g. 4250000" oninput="calcWords()"></div>
+    <div id="wOut" style="display:none">
+      <div class="card result-hero" style="margin:16px 0 0">
+        <div class="reslabel">In words</div>
+        <div style="font-family:Georgia,serif;font-size:20px;color:var(--maroon);margin-top:6px;line-height:1.4" id="wWords">—</div>
+        <div class="note num" id="wShort"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SAVED ===================== -->
+<section class="view" id="v-saved">
+  <div class="card">
+    <h2>Saved Loans</h2>
+    <p class="hint">Stored on this device. Tap to reload into the EMI Calculator.</p>
+    <div id="savedList"></div>
+  </div>
+</section>
+</main>
+
+<nav class="bottomnav" id="bottomnav">
+  <button data-nav="home" class="on" onclick="showView('home')">
+    <svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
+  <button data-nav="cat-loans" onclick="showView('cat-loans')">
+    <svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Loans</button>
+  <button data-nav="cat-invest" onclick="showView('cat-invest')">
+    <svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18l5-6 4 3 6-8"/><path d="M4 20h16"/></svg>Invest</button>
+  <button data-nav="cat-tax" onclick="showView('cat-tax')">
+    <svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l3 4v14H5V7z"/><path d="M9 12h6M9 16h6"/></svg>Tax</button>
+  <button data-nav="cat-tools" onclick="showView('cat-tools')">
+    <svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Tools</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const inr=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0});
+const inr2=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function money(n){return '₹'+inr.format(Math.round(n||0));}
+function clean(v){return parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,''))||0;}
+function months(v,unit){return unit==='months'?Math.round(v):Math.round(v*12);}
+function fmtTenure(m){const y=Math.floor(m/12),mm=m%12;let s=[];if(y)s.push(y+'y');if(mm)s.push(mm+'m');return s.join(' ')||'0m';}
+function inWords(n){n=Math.round(n);if(!n)return'';
+  if(n>=10000000)return (n/10000000).toFixed(n%10000000?2:0)+' crore';
+  if(n>=100000)return (n/100000).toFixed(n%100000?2:0)+' lakh';
+  if(n>=1000)return (n/1000).toFixed(n%1000?1:0)+' thousand';
+  return inr.format(n);}
+
+/* ---- catalogue ---- */
+const CATALOG={
+  loans:[
+    ['emi','EMI Calculator','Solve EMI, amount, rate or tenure','l'],
+    ['schedule','Amortization','Month/year repayment split','l'],
+    ['charts','Charts','Balance & interest visualised','l'],
+    ['prepay','Prepayment','Interest saved by part-payment','l'],
+    ['eligibility','Eligibility','FOIR + LTV home-loan capacity','l'],
+    ['compare','Compare Loans','Up to 4 scenarios side by side','l'],
+    ['flat','Flat ⇄ Reducing','True cost of a flat-rate quote','l'],
+    ['bt','Balance Transfer','Worth switching lenders?','l'],
+    ['saved','Saved Loans','Your stored loan profiles','l'],
+  ],
+  invest:[
+    ['sip','SIP','Monthly investment growth','i'],
+    ['stepup','Step-up SIP','Rising yearly SIP','i'],
+    ['lumpsum','Lumpsum','One-time investment','i'],
+    ['goal','Goal Planner','SIP needed for a target','i'],
+    ['swp','SWP','Withdrawal — how long it lasts','i'],
+    ['fd','FD','Fixed deposit maturity','i'],
+    ['rd','RD','Recurring deposit maturity','i'],
+    ['ppf','PPF','15-year PPF maturity','i'],
+  ],
+  tax:[
+    ['tax','Income Tax','Old vs new regime FY26-27','t'],
+    ['hra','HRA Exemption','Tax-free house rent allowance','t'],
+    ['gst','GST','Add/remove GST + split','t'],
+  ],
+  tools:[
+    ['ci','Compound Interest','Periodic compounding','o'],
+    ['si','Simple Interest','Flat interest','o'],
+    ['infl','Inflation','Future cost & worth','o'],
+    ['words','Amount in Words','Indian rupee words','o'],
+  ]
+};
+const TITLES={};
+function buildTiles(){
+  Object.entries(CATALOG).forEach(([cat,items])=>{
+    const home=$('tiles-'+cat), land=$('cat-tiles-'+cat);
+    items.forEach(([id,t,d,ic])=>{
+      TITLES[id]=t;
+      const html=`<div class="tile" onclick="openCalc('${id}')"><div class="ic ${ic}">${t[0]}</div><div class="tt">${t}</div><div class="td">${d}</div></div>`;
+      home.insertAdjacentHTML('beforeend',html);
+      land.insertAdjacentHTML('beforeend',html);
+    });
+  });
+}
+
+/* ---- navigation ---- */
+let lastView='home';
+const CATS=['home','cat-loans','cat-invest','cat-tax','cat-tools'];
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  const isCat=CATS.includes(id);
+  $('backBtn').classList.toggle('show',!isCat);
+  if(isCat){lastView=id;
+    document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
+    $('htitle').textContent= id==='home'?'Finance Desk':{'cat-loans':'Loans & Credit','cat-invest':'Investments','cat-tax':'Tax & Salary','cat-tools':'Quick Tools'}[id];
+    $('hsub').textContent= id==='home'?"Advisor's Toolkit":'Choose a calculator';
+  }
+  window.scrollTo({top:0});
+}
+function openCalc(id){
+  showViewRaw('v-'+id);
+  $('backBtn').classList.add('show');
+  $('htitle').textContent=TITLES[id]||id; $('hsub').textContent='Calculator';
+}
+function showViewRaw(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0});}
+function goBack(){showView(lastView);}
+
+/* ---- slider sync ---- */
+function bindSlider(inId,rId,cb){const v=clean($(inId).value);const r=$(rId);if(r){if(v>=r.min&&v<=r.max)r.value=v;}if(cb)cb();}
+function inWordsSet(){$('amountWords').textContent=clean($('amount').value)?inWords(clean($('amount').value)):'';}
+function elWords(){$('elIncomeWords').textContent=clean($('elIncome').value)?inWords(clean($('elIncome').value))+' / month':'';}
+function goWords(){$('goWordsOut').textContent=clean($('goTarget').value)?inWords(clean($('goTarget').value)):'';}
+function txWords(){$('txWordsOut').textContent=clean($('txInc').value)?inWords(clean($('txInc').value)):'';}
+
+/* ============ LOAN ENGINE ============ */
+function emiCalc(P,annual,n){const r=annual/1200;if(r===0)return P/n;const f=Math.pow(1+r,n);return P*r*f/(f-1);}
+function principalFromEMI(emi,annual,n){const r=annual/1200;if(r===0)return emi*n;const f=Math.pow(1+r,n);return emi*(f-1)/(r*f);}
+function tenureFromEMI(P,emi,annual){const r=annual/1200;if(r===0)return Math.ceil(P/emi);if(emi<=P*r)return null;return Math.ceil(Math.log(emi/(emi-P*r))/Math.log(1+r));}
+function rateFromEMI(P,emi,n){let lo=0.0001,hi=80;if(emi*n<P)return null;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(emiCalc(P,mid,n)>emi)hi=mid;else lo=mid;}return (lo+hi)/2;}
+function buildSchedule(P,annual,n,opts={}){
+  opts=Object.assign({extraMonthly:0,lump:0,lumpMonth:0,morat:0,moratType:'none',revRate:0,revAfter:0,fixedEMI:null},opts);
+  let bal=P,totalInt=0,rows=[],r=annual/1200,curAnnual=annual,emi;
+  let payStart=1;
+  if(opts.morat>0){
+    for(let m=1;m<=opts.morat;m++){const interest=bal*r;
+      if(opts.moratType==='full'){bal+=interest;rows.push({m,emi:0,interest,principal:0,extra:0,bal,morat:true});}
+      else if(opts.moratType==='interest'){rows.push({m,emi:interest,interest,principal:0,extra:0,bal,morat:true});totalInt+=interest;}}
+    payStart=opts.morat+1;}
+  const remN=Math.max(n-(opts.morat||0),1);
+  emi=opts.fixedEMI||emiCalc(bal,curAnnual,remN);
+  let m=payStart,guard=0;
+  while(bal>0.5&&guard<2400){guard++;
+    if(opts.revAfter&&m===opts.revAfter+1&&opts.revRate>0){curAnnual=opts.revRate;r=curAnnual/1200;}
+    let interest=bal*r,principal=emi-interest;
+    if(principal<=0){rows.push({m,emi,interest,principal:0,extra:0,bal,warn:true});totalInt+=interest;m++;continue;}
+    if(principal>bal)principal=bal;
+    bal-=principal;
+    let extra=opts.extraMonthly||0;
+    if(opts.lump&&m===(opts.lumpMonth||0))extra+=opts.lump;
+    if(extra>bal)extra=bal; bal-=extra;
+    totalInt+=interest;
+    rows.push({m,emi:principal+interest,interest,principal,extra,bal:Math.max(bal,0)});m++;}
+  return {rows,totalInt,emi,paidMonths:rows.length,P};
+}
+function aggregateYearly(rows,startDate){
+  const start=startDate?new Date(startDate):new Date();const map={};
+  rows.forEach(row=>{const d=new Date(start);d.setMonth(d.getMonth()+(row.m-1));const y=d.getFullYear();
+    if(!map[y])map[y]={year:y,principal:0,interest:0,extra:0,emi:0,bal:row.bal};
+    map[y].principal+=row.principal;map[y].interest+=row.interest;map[y].extra+=row.extra;map[y].emi+=row.emi;map[y].bal=row.bal;});
+  return Object.values(map);
+}
+let LOAN=null;
+
+/* ---- EMI tab ---- */
+const FIELDS={amount:'f_amount',rate:'f_rate',term:'f_term',emi:'f_emi'};
+function syncSolveFor(){const s=$('solveFor').value;Object.entries(FIELDS).forEach(([k,id])=>{$(id).style.opacity=(k===s)?'.4':'1';});}
+function resetEMI(){['amount','rate','term','emiIn','moratorium','revRate','revAfter'].forEach(i=>$(i).value='');$('amountWords').textContent='';$('emiErr').textContent='';$('emiResult').style.display='none';}
+function calcEMI(){
+  $('emiErr').textContent='';const solve=$('solveFor').value;
+  let P=clean($('amount').value),annual=clean($('rate').value),n=months(clean($('term').value),$('termUnit').value),emiV=clean($('emiIn').value);
+  try{
+    if(solve==='emi'){if(!P||!annual||!n)throw'Enter amount, rate and term.';emiV=emiCalc(P,annual,n);}
+    else if(solve==='amount'){if(!annual||!n||!emiV)throw'Enter rate, term and EMI.';P=principalFromEMI(emiV,annual,n);}
+    else if(solve==='rate'){if(!P||!n||!emiV)throw'Enter amount, term and EMI.';annual=rateFromEMI(P,emiV,n);if(annual===null)throw'EMI too low to ever repay this loan.';}
+    else if(solve==='term'){if(!P||!annual||!emiV)throw'Enter amount, rate and EMI.';n=tenureFromEMI(P,emiV,annual);if(n===null)throw'This EMI never clears the loan.';}
+  }catch(e){$('emiErr').textContent=e;return;}
+  $('amount').value=Math.round(P);inWordsSet();$('rate').value=annual.toFixed(2);
+  $('term').value=$('termUnit').value==='years'?((n/12)%1?(n/12).toFixed(2):n/12):n;$('emiIn').value=Math.round(emiV);
+  const opts={morat:clean($('moratorium').value),moratType:$('moratType').value,revRate:clean($('revRate').value),revAfter:clean($('revAfter').value),fixedEMI:emiV};
+  const sched=buildSchedule(P,annual,n,opts);
+  LOAN={P,annual,n,emi:emiV,startDate:$('startDate').value,sched,opts};
+  const totalPay=P+sched.totalInt;
+  $('heroLabel').textContent={emi:'Monthly Repayment (EMI)',amount:'Loan Amount',rate:'Annual Interest Rate',term:'Loan Term'}[solve];
+  if(solve==='rate'){$('heroVal').textContent=annual.toFixed(2)+'%';$('heroPre').textContent='';}
+  else if(solve==='term'){$('heroVal').textContent=fmtTenure(sched.paidMonths);$('heroPre').textContent='';}
+  else{$('heroPre').textContent='₹';$('heroVal').textContent=inr.format(Math.round(solve==='amount'?P:emiV));}
+  $('rPrincipal').textContent=money(P);$('rInterest').textContent=money(sched.totalInt);$('rTotal').textContent=money(totalPay);$('rTenure').textContent=fmtTenure(sched.paidMonths);
+  $('lPri').textContent=money(P);$('lInt').textContent=money(sched.totalInt);$('iPct').textContent=Math.round(sched.totalInt/totalPay*100)+'%';
+  drawDonut(P,sched.totalInt);$('emiResult').style.display='block';renderSchedule();renderCharts();
+  $('emiResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function drawDonut(P,I){const tot=P+I,frac=I/tot,R=42,C=2*Math.PI*R;
+  $('donut').innerHTML=`<svg width="100" height="100" viewBox="0 0 104 104"><circle cx="52" cy="52" r="${R}" fill="none" stroke="var(--blue)" stroke-width="16"/><circle cx="52" cy="52" r="${R}" fill="none" stroke="var(--red)" stroke-width="16" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(C*0.25).toFixed(1)}" transform="rotate(-90 52 52)"/><text x="52" y="49" text-anchor="middle" font-size="11" fill="var(--muted)">Interest</text><text x="52" y="67" text-anchor="middle" font-size="16" font-weight="700" fill="var(--red)">${Math.round(frac*100)}%</text></svg>`;}
+
+/* ---- schedule ---- */
+let schedMode='yearly';
+$('schedSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('schedSeg').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');schedMode=b.dataset.mode;renderSchedule();});
+function renderSchedule(){if(!LOAN)return;$('schedEmpty').style.display='none';$('schedTableWrap').style.display='block';const t=$('schedTable');const start=LOAN.startDate?new Date(LOAN.startDate):null;
+  if(schedMode==='yearly'){const yr=aggregateYearly(LOAN.sched.rows,LOAN.startDate);let h='<thead><tr><th>Year</th><th>Principal</th><th>Interest</th><th>Extra</th><th>Balance</th></tr></thead><tbody>';
+    yr.forEach(y=>{h+=`<tr><td>${y.year}</td><td class="pri num">${money(y.principal)}</td><td class="int num">${money(y.interest)}</td><td class="num">${y.extra?money(y.extra):'—'}</td><td class="num">${money(y.bal)}</td></tr>`;});
+    t.innerHTML=h+'</tbody>';$('schedCap').textContent=yr.length+' years · total interest '+money(LOAN.sched.totalInt);}
+  else{let h='<thead><tr><th>#</th><th>Date</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>';
+    LOAN.sched.rows.forEach(row=>{let dt='—';if(start){const d=new Date(start);d.setMonth(d.getMonth()+(row.m-1));dt=d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'});}
+      h+=`<tr><td>${row.m}</td><td>${dt} ${row.morat?'<span class="pill">holiday</span>':''}</td><td class="num">${money(row.emi)}</td><td class="pri num">${money(row.principal)}</td><td class="int num">${money(row.interest)}</td><td class="num">${money(row.bal)}</td></tr>`;});
+    t.innerHTML=h+'</tbody>';$('schedCap').textContent=LOAN.sched.rows.length+' instalments';}}
+function exportCSV(){if(!LOAN){alert('Run a calculation first.');return;}const start=LOAN.startDate?new Date(LOAN.startDate):null;let csv='Month,Date,EMI,Principal,Interest,Extra,Balance\n';
+  LOAN.sched.rows.forEach(row=>{let dt='';if(start){const d=new Date(start);d.setMonth(d.getMonth()+(row.m-1));dt=d.toLocaleDateString('en-IN');}csv+=`${row.m},${dt},${Math.round(row.emi)},${Math.round(row.principal)},${Math.round(row.interest)},${Math.round(row.extra)},${Math.round(row.bal)}\n`;});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='loan-schedule.csv';a.click();}
+
+/* ---- charts ---- */
+function renderCharts(){if(!LOAN)return;$('chartEmpty').style.display='none';$('chartArea').style.display='block';
+  const rows=LOAN.sched.rows,W=520,H=170,pad=8,maxBal=LOAN.P,stepX=(W-pad-8)/(rows.length-1||1);let path='';
+  rows.forEach((r,i)=>{const x=pad+i*stepX,y=H-20-(r.bal/maxBal)*(H-36);path+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';});
+  const area=path+`L ${(pad+(rows.length-1)*stepX).toFixed(1)} ${H-20} L ${pad} ${H-20} Z`;
+  $('lineChart').innerHTML=`<svg class="barchart" viewBox="0 0 ${W} ${H}"><line x1="${pad}" y1="${H-20}" x2="${W-8}" y2="${H-20}" stroke="var(--line)"/><path d="${area}" fill="rgba(51,86,122,.10)"/><path d="${path}" fill="none" stroke="var(--blue)" stroke-width="2.5"/><text x="${pad}" y="${H-6}" font-size="10" fill="var(--muted)">start</text><text x="${W-8}" y="${H-6}" font-size="10" fill="var(--muted)" text-anchor="end">${fmtTenure(rows.length)}</text></svg>`;
+  const yr=aggregateYearly(rows,LOAN.startDate),maxY=Math.max(...yr.map(y=>y.principal+y.interest)),gap=(W-pad-8)/yr.length,bw=Math.min(40,gap-6);let bars='';
+  yr.forEach((y,i)=>{const x=pad+i*gap+(gap-bw)/2,ph=(y.principal/maxY)*(H-36),ih=(y.interest/maxY)*(H-36);
+    bars+=`<rect x="${x.toFixed(1)}" y="${(H-20-ph).toFixed(1)}" width="${bw}" height="${ph.toFixed(1)}" fill="var(--blue)"/><rect x="${x.toFixed(1)}" y="${(H-20-ph-ih).toFixed(1)}" width="${bw}" height="${ih.toFixed(1)}" fill="var(--red)"/>`;
+    if(i%Math.ceil(yr.length/6||1)===0)bars+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-6}" font-size="9" fill="var(--muted)" text-anchor="middle">${String(y.year).slice(2)}</text>`;});
+  $('stackChart').innerHTML=`<svg class="barchart" viewBox="0 0 ${W} ${H}"><line x1="${pad}" y1="${H-20}" x2="${W-8}" y2="${H-20}" stroke="var(--line)"/>${bars}</svg>`;}
+
+/* ---- prepay ---- */
+let ppMode='tenure';
+$('ppMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('ppMode').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');ppMode=b.dataset.m;});
+function calcPrepay(){$('prepayErr').textContent='';$('prepayBase').textContent='';
+  if(!LOAN){$('prepayBase').textContent='Run a calculation in EMI Calculator first.';return;}
+  const lump=clean($('ppLump').value),lumpMonth=clean($('ppLumpMonth').value)||1,monthly=clean($('ppMonthly').value);
+  if(!lump&&!monthly){$('prepayErr').textContent='Enter a one-time amount, a monthly extra, or both.';return;}
+  const base=buildSchedule(LOAN.P,LOAN.annual,LOAN.n,{fixedEMI:LOAN.emi});let newSched,newEmi=LOAN.emi;
+  if(ppMode==='tenure'){newSched=buildSchedule(LOAN.P,LOAN.annual,LOAN.n,{fixedEMI:LOAN.emi,extraMonthly:monthly,lump,lumpMonth});}
+  else{const newP=Math.max(LOAN.P-lump,0);newEmi=emiCalc(newP,LOAN.annual,LOAN.n)-monthly;
+    if(newEmi<=newP*LOAN.annual/1200){$('prepayErr').textContent='Monthly extra too large for EMI-reduction — try tenure reduction.';return;}
+    newSched=buildSchedule(newP,LOAN.annual,LOAN.n,{fixedEMI:newEmi});}
+  const saved=base.totalInt-newSched.totalInt;$('prepayOut').style.display='block';
+  $('ppSaved').textContent=money(saved);$('ppOldInt').textContent=money(base.totalInt);$('ppNewInt').textContent=money(newSched.totalInt);
+  $('ppOldTen').textContent=fmtTenure(base.paidMonths);$('ppNewTen').textContent=fmtTenure(newSched.paidMonths);$('ppNewEmi').textContent=ppMode==='emi'?money(newEmi):'unchanged';
+  $('ppSummary').textContent=ppMode==='tenure'?`Loan closes ${fmtTenure(base.paidMonths-newSched.paidMonths)} sooner.`:`EMI drops by ${money(LOAN.emi-newEmi)} per month.`;}
+
+/* ---- eligibility ---- */
+function calcEligibility(){$('elErr').textContent='';
+  const inc=clean($('elIncome').value),obl=clean($('elOblig').value),foir=clean($('elFoir').value),rate=clean($('elRate').value),yrs=clean($('elTerm').value);
+  if(!inc||!foir||!rate||!yrs){$('elErr').textContent='Enter income, FOIR, rate and term.';return;}
+  const capacity=inc*foir/100-obl;if(capacity<=0){$('elErr').textContent='Obligations exceed the FOIR ceiling — no capacity.';return;}
+  const n=yrs*12,byFoir=principalFromEMI(capacity,rate,n),prop=clean($('elProp').value),ltv=clean($('elLtv').value);
+  let maxLoan=byFoir,bind='FOIR (income)';$('elLtvRow').style.display='none';
+  if(prop&&ltv){const byLtv=prop*ltv/100;$('elLtvRow').style.display='flex';$('elByLtv').textContent=money(byLtv);if(byLtv<maxLoan){maxLoan=byLtv;bind='LTV (property)';}}
+  $('elCap').textContent=money(capacity)+' /mo';$('elByFoir').textContent=money(byFoir);$('elBind').textContent=bind;
+  $('elMaxLoan').textContent=inr.format(Math.round(maxLoan));$('elMaxWords').textContent='≈ '+inWords(maxLoan);
+  $('elNote').textContent=`At ${rate}% over ${yrs} years, an EMI of about ${money(capacity)} supports this loan. Indicative — final sanction depends on CIBIL, income proof, LTV slab and bank policy.`;
+  $('elOut').style.display='block';}
+
+/* ---- compare ---- */
+function addScenario(name,p,r,y){if($('scnList').children.length>=4){$('cmpErr').textContent='Four scenarios is the max.';return;}$('cmpErr').textContent='';
+  const div=document.createElement('div');div.className='scn';
+  div.innerHTML=`<button class="x" onclick="this.parentNode.remove()">×</button><div class="nm">Scenario ${$('scnList').children.length+1}</div>
+    <input class="scn-name" placeholder="Label (e.g. BoB 8.4%)" value="${name||''}" style="margin-bottom:8px">
+    <div class="row"><div class="field"><span class="pre">₹</span><input class="has-pre num scn-p" inputmode="numeric" placeholder="amount" value="${p||''}"></div>
+      <div class="field"><input class="has-suf num scn-r" inputmode="decimal" placeholder="rate" value="${r||''}"><span class="suf">%</span></div>
+      <input class="num scn-y" inputmode="numeric" placeholder="yrs" value="${y||''}" style="max-width:60px"></div>`;
+  $('scnList').appendChild(div);}
+function runCompare(){$('cmpErr').textContent='';
+  const scns=[...$('scnList').children].map((d,i)=>{const p=clean(d.querySelector('.scn-p').value),r=clean(d.querySelector('.scn-r').value),y=clean(d.querySelector('.scn-y').value),nm=d.querySelector('.scn-name').value||('Scenario '+(i+1));
+    if(!p||!r||!y)return null;const n=y*12,emi=emiCalc(p,r,n),s=buildSchedule(p,r,n,{fixedEMI:emi});return {nm,p,r,y,emi,interest:s.totalInt,total:p+s.totalInt};}).filter(Boolean);
+  if(scns.length<2){$('cmpErr').textContent='Fill at least two complete scenarios.';return;}
+  const minInt=Math.min(...scns.map(s=>s.interest));
+  const rows=[['Loan amount',s=>money(s.p)],['Rate',s=>s.r+'%'],['Tenure',s=>s.y+' yr'],['EMI',s=>money(s.emi)],['Total interest',s=>`<span class="${s.interest===minInt?'winner':''}">${money(s.interest)}</span>`],['Total payable',s=>money(s.total)]];
+  let html='<div style="display:grid;grid-template-columns:repeat('+scns.length+',1fr);gap:8px;margin-bottom:8px">'+scns.map(s=>`<div style="font-weight:700;color:var(--maroon);font-size:12.5px">${s.nm}</div>`).join('')+'</div>';
+  html+='<div class="tablewrap"><table style="min-width:0"><tbody>';
+  rows.forEach(([lab,fn])=>{html+=`<tr><td style="color:var(--muted);font-weight:600">${lab}</td>`+scns.map(s=>`<td class="num">${fn(s)}</td>`).join('')+'</tr>';});
+  $('cmpResult').innerHTML=html+'</tbody></table></div>';$('cmpOut').style.display='block';}
+
+/* ---- flat vs reducing ---- */
+let flatDir='f2r';
+$('flatDir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('flatDir').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');flatDir=b.dataset.d;});
+function calcFlat(){$('flErr').textContent='';
+  const P=clean($('flAmt').value),rate=clean($('flRate').value),y=clean($('flTerm').value),fee=clean($('flFee').value);
+  if(!P||!rate||!y){$('flErr').textContent='Enter amount, rate and tenure.';return;}const n=y*12;let emi,interest,reducing,flat;
+  if(flatDir==='f2r'){flat=rate;const totalInt=P*rate/100*y;emi=(P+totalInt)/n;interest=totalInt;reducing=rateFromEMI(P,emi,n);
+    $('flLabel').textContent='Equivalent reducing rate';$('flMain').textContent=reducing.toFixed(2);
+    $('flNote').textContent=`A ${rate}% flat quote actually costs like a ${reducing.toFixed(2)}% reducing-balance loan — about ${(reducing/rate).toFixed(1)}× the headline.`;}
+  else{reducing=rate;emi=emiCalc(P,rate,n);interest=emi*n-P;flat=interest/P/y*100;
+    $('flLabel').textContent='Equivalent flat rate';$('flMain').textContent=flat.toFixed(2);
+    $('flNote').textContent=`A ${rate}% reducing loan is equivalent to a ${flat.toFixed(2)}% flat quote.`;}
+  $('flEmi').textContent=money(emi);$('flInt').textContent=money(interest);$('flTotal').textContent=money(P+interest);
+  if(fee){const apr=rateFromEMI(P-fee,emi,n);$('flApr').textContent=apr.toFixed(2)+'%';}else $('flApr').textContent='—';
+  $('flOut').style.display='block';}
+
+/* ---- balance transfer ---- */
+function calcBT(){$('btErr').textContent='';
+  const bal=clean($('btBal').value),oldR=clean($('btOldRate').value),m=clean($('btTenure').value),newR=clean($('btNewRate').value),fee=clean($('btFee').value);
+  if(!bal||!oldR||!m||!newR){$('btErr').textContent='Enter balance, both rates and tenure.';return;}
+  const oldEmi=emiCalc(bal,oldR,m),newEmi=emiCalc(bal,newR,m),oldInt=oldEmi*m-bal,newInt=newEmi*m-bal,saved=oldInt-newInt-fee;
+  $('btOldEmi').textContent=money(oldEmi);$('btNewEmi').textContent=money(newEmi);$('btOldInt').textContent=money(oldInt);$('btNewInt').textContent=money(newInt);$('btFeeOut').textContent=money(fee);
+  $('btSaved').textContent=money(saved);
+  $('btVerdict').textContent=saved>0?`Switching saves ${money(saved)} over the remaining tenure, and EMI drops by ${money(oldEmi-newEmi)}/month.`:`Not worth it — the switching cost outweighs the interest saved by ${money(-saved)}.`;
+  $('btSaved').style.color=saved>0?'var(--green)':'var(--red)';$('btOut').style.display='block';}
+
+/* ============ INVESTMENTS ============ */
+function sipFV(P,annual,n){const i=annual/1200;if(i===0)return P*n;return P*((Math.pow(1+i,n)-1)/i)*(1+i);}
+function calcSIP(){const P=clean($('sipP').value),r=clean($('sipR').value),y=clean($('sipY').value);if(!P||!y)return;const n=y*12,fv=sipFV(P,r,n),inv=P*n;
+  $('sipFV').textContent=inr.format(Math.round(fv));$('sipWords').textContent='≈ '+inWords(fv);$('sipInv').textContent=money(inv);$('sipGain').textContent=money(fv-inv);$('sipOut').style.display='block';}
+function calcStepUp(){const P=clean($('suP').value),step=clean($('suStep').value),r=clean($('suR').value),y=clean($('suY').value);if(!P||!y)return;
+  const i=r/1200;let fv=0,inv=0,cur=P;for(let yr=0;yr<y;yr++){for(let mo=0;mo<12;mo++){const monthsLeft=(y-yr)*12-mo;fv+=cur*Math.pow(1+i,monthsLeft);inv+=cur;}cur*=(1+step/100);}
+  $('suFV').textContent=inr.format(Math.round(fv));$('suWords').textContent='≈ '+inWords(fv);$('suInv').textContent=money(inv);$('suGain').textContent=money(fv-inv);$('suOut').style.display='block';}
+function calcLump(){const P=clean($('luP').value),r=clean($('luR').value),y=clean($('luY').value);if(!P||!y)return;const fv=P*Math.pow(1+r/100,y);
+  $('luFV').textContent=inr.format(Math.round(fv));$('luWords').textContent='≈ '+inWords(fv);$('luInv').textContent=money(P);$('luGain').textContent=money(fv-P);$('luOut').style.display='block';}
+function calcGoal(){const T=clean($('goTarget').value),r=clean($('goR').value),y=clean($('goY').value);if(!T||!y)return;const i=r/1200,n=y*12;
+  const sip=T/(((Math.pow(1+i,n)-1)/i)*(1+i)),lump=T/Math.pow(1+r/100,y);
+  $('goSIP').textContent=inr.format(Math.round(sip));$('goLump').textContent=money(lump);$('goInv').textContent=money(sip*n);$('goOut').style.display='block';}
+function calcSWP(){$('swErr').textContent='';const C=clean($('swP').value),W=clean($('swW').value),r=clean($('swR').value);if(!C||!W){$('swErr').textContent='Enter corpus and withdrawal.';return;}
+  const i=r/1200;let bal=C,m=0,withdrawn=0;
+  if(W<=bal*i){$('swLabel').textContent='Corpus lasts';$('swMain').textContent='Forever';$('swTot').textContent='Interest covers it';$('swEnd').textContent=money(bal);
+    $('swNote').textContent=`Monthly returns (${money(bal*i)}) exceed the withdrawal, so the corpus never runs out and keeps growing.`;$('swOut').style.display='block';return;}
+  while(bal>0&&m<1200){bal=bal*(1+i)-W;withdrawn+=W;m++;if(bal<=0)break;}
+  $('swLabel').textContent='Corpus lasts';$('swMain').textContent=fmtTenure(m);$('swTot').textContent=money(withdrawn);$('swEnd').textContent=money(Math.max(bal,0));
+  $('swNote').textContent=`At ${r}% return, ${money(W)}/month drains the corpus in about ${fmtTenure(m)}.`;$('swOut').style.display='block';}
+function calcFD(){const P=clean($('fdP').value),r=clean($('fdR').value),y=clean($('fdY').value),f=clean($('fdComp').value);if(!P||!y)return;const A=P*Math.pow(1+r/100/f,f*y);
+  $('fdM').textContent=inr.format(Math.round(A));$('fdPr').textContent=money(P);$('fdInt').textContent=money(A-P);$('fdOut').style.display='block';}
+function calcRD(){const P=clean($('rdP').value),r=clean($('rdR').value),m=clean($('rdM').value);if(!P||!m)return;const i=r/1200;let bal=0;for(let k=0;k<m;k++)bal=(bal+P)*(1+i);
+  $('rdMv').textContent=inr.format(Math.round(bal));$('rdDep').textContent=money(P*m);$('rdInt').textContent=money(bal-P*m);$('rdOut').style.display='block';}
+function calcPPF(){const P=clean($('ppfP').value),r=clean($('ppfR').value),y=clean($('ppfY').value);if(!P||!y)return;let bal=0;for(let k=0;k<y;k++)bal=(bal+P)*(1+r/100);
+  $('ppfM').textContent=inr.format(Math.round(bal));$('ppfWords').textContent='≈ '+inWords(bal);$('ppfDep').textContent=money(P*y);$('ppfInt').textContent=money(bal-P*y);$('ppfOut').style.display='block';}
+
+/* ============ TAX ============ */
+let txSal='1',txAge='below';
+$('txSal').addEventListener('click',e=>seg(e,'txSal',v=>txSal=v));
+$('txAge').addEventListener('click',e=>seg(e,'txAge',v=>txAge=v));
+function seg(e,id,set){const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.remove('on'));b.classList.add('on');set(b.dataset.v);}
+function slabTax(ti,slabs){let tax=0,prev=0;for(const [cap,rate] of slabs){const amt=Math.min(ti,cap)-prev;if(amt>0)tax+=amt*rate;prev=cap;if(ti<=cap)break;}return tax;}
+function surcharge(ti,tax,cap){let s=0;if(ti>5000000)s=.10;if(ti>10000000)s=.15;if(ti>20000000)s=.25;if(ti>50000000)s=cap?.25:.37;return tax*s;}
+function calcTax(){const gross=clean($('txInc').value);if(!gross)return;
+  // NEW regime
+  const newSlabs=[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
+  let nStd=txSal==='1'?75000:0,nTI=Math.max(gross-nStd,0),nTax=slabTax(nTI,newSlabs),nRebate=0;
+  if(nTI<=1200000){nRebate=Math.min(nTax,60000);nTax-=nRebate;}
+  else if(nTI<1275000){nTax=Math.min(nTax,nTI-1200000);} // marginal relief
+  let nSur=surcharge(nTI,nTax,true),nCess=(nTax+nSur)*.04,nTotal=nTax+nSur+nCess;
+  // OLD regime
+  const exempt={below:250000,senior:300000,super:500000}[txAge];
+  const oldSlabs=txAge==='super'?[[500000,0],[1000000,.20],[Infinity,.30]]:[[exempt,0],[500000,.05],[1000000,.20],[Infinity,.30]];
+  let oStd=txSal==='1'?50000:0;
+  let ded=oStd+Math.min(clean($('tx80c').value),150000)+clean($('tx80d').value)+Math.min(clean($('tx24b').value),200000)+clean($('txOther').value);
+  let oTI=Math.max(gross-ded,0),oTax=slabTax(oTI,oldSlabs),oRebate=0;
+  if(oTI<=500000){oRebate=Math.min(oTax,12500);oTax-=oRebate;}
+  let oSur=surcharge(oTI,oTax,false),oCess=(oTax+oSur)*.04,oTotal=oTax+oSur+oCess;
+  const rows=[['Std. deduction',money(nStd),money(oStd)],['Other deductions','—',money(ded-oStd)],['Taxable income',money(nTI),money(oTI)],['Tax before rebate',money(slabTax(nTI,newSlabs)),money(slabTax(oTI,oldSlabs))],['87A rebate','− '+money(nRebate),'− '+money(oRebate)],['Surcharge',money(nSur),money(oSur)],['Cess 4%',money(nCess),money(oCess)]];
+  let h='';rows.forEach(r=>{h+=`<tr><td style="color:var(--muted);font-weight:600">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`;});
+  h+=`<tr style="background:var(--saffron-soft);font-weight:700"><td>Total tax</td><td class="num">${money(nTotal)}</td><td class="num">${money(oTotal)}</td></tr>`;
+  $('txTable').innerHTML=h;
+  const better=nTotal<=oTotal?'New':'Old',diff=Math.abs(nTotal-oTotal);
+  $('txVerdict').innerHTML=`<div class="reslabel">Recommended</div><div class="big2">${better} regime</div><div class="note">Saves about ${money(diff)} a year for this profile. ${diff<1?'Both are equal.':''}</div>`;
+  $('txOut').style.display='block';}
+
+/* ============ HRA / GST ============ */
+let hraCity='metro';
+$('hraCity').addEventListener('click',e=>seg(e,'hraCity',v=>hraCity=v));
+function calcHRA(){$('hraErr').textContent='';const basic=clean($('hraBasic').value),rec=clean($('hraRec').value),rent=clean($('hraRent').value);
+  if(!basic||!rec||!rent){$('hraErr').textContent='Enter basic, HRA received and rent.';return;}
+  const a=rec,b=Math.max(rent-0.1*basic,0),c=(hraCity==='metro'?0.5:0.4)*basic,exempt=Math.min(a,b,c);
+  $('hra1').textContent=money(a*12);$('hra2').textContent=money(b*12);$('hra3').textContent=money(c*12);
+  $('hraExempt').textContent=inr.format(Math.round(exempt*12));$('hraTax').textContent=money((rec-exempt)*12);$('hraOut').style.display='block';}
+let gstMode='add';
+$('gstMode').addEventListener('click',e=>seg(e,'gstMode',v=>gstMode=v));
+function calcGST(){const amt=clean($('gstAmt').value),r=clean($('gstRate').value);if(!amt)return;let base,gst,total;
+  if(gstMode==='add'){base=amt;gst=amt*r/100;total=amt+gst;$('gstLabel').textContent='Total (incl. GST)';}
+  else{base=amt/(1+r/100);gst=amt-base;total=amt;$('gstLabel').textContent='Total (entered)';}
+  $('gstTotal').textContent=inr.format(Math.round(total));$('gstBase').textContent=money(base);$('gstGst').textContent=money(gst);$('gstC').textContent=money(gst/2);$('gstS').textContent=money(gst/2);$('gstOut').style.display='block';}
+
+/* ============ TOOLS ============ */
+function calcCI(){const P=clean($('ciP').value),r=clean($('ciR').value),y=clean($('ciY').value),f=clean($('ciComp').value);if(!P||!y)return;const A=P*Math.pow(1+r/100/f,f*y);
+  $('ciM').textContent=inr.format(Math.round(A));$('ciPr').textContent=money(P);$('ciInt').textContent=money(A-P);$('ciOut').style.display='block';}
+function calcSI(){const P=clean($('siP').value),r=clean($('siR').value),y=clean($('siY').value);if(!P||!y)return;const int=P*r*y/100;
+  $('siM').textContent=inr.format(Math.round(P+int));$('siPr').textContent=money(P);$('siInt').textContent=money(int);$('siOut').style.display='block';}
+function calcInfl(){const P=clean($('inP').value),r=clean($('inR').value),y=clean($('inY').value);if(!P||!y)return;const fut=P*Math.pow(1+r/100,y),worth=P/Math.pow(1+r/100,y);
+  $('inFuture').textContent=money(fut);$('inWorth').textContent=money(worth);
+  $('inNote').textContent=`What costs ${money(P)} today will cost about ${money(fut)} in ${y} years. Put differently, ${money(P)} today will buy only ${money(worth)} worth of goods then.`;$('inOut').style.display='block';}
+function wordsFull(n){n=Math.round(n);if(n===0)return'Zero';const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function two(x){return x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');}
+  function three(x){return (x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');}
+  let r='',cr=Math.floor(n/10000000);n%=10000000;let la=Math.floor(n/100000);n%=100000;let th=Math.floor(n/1000);n%=1000;
+  if(cr)r+=three(cr)+' Crore ';if(la)r+=two(la)+' Lakh ';if(th)r+=two(th)+' Thousand ';if(n)r+=three(n);
+  return r.trim();}
+function calcWords(){const n=clean($('wAmt').value);if(!n){$('wOut').style.display='none';return;}
+  $('wWords').textContent='Rupees '+wordsFull(n)+' only';$('wShort').textContent='Short: '+inWords(n);$('wOut').style.display='block';}
+
+/* ============ SAVED ============ */
+function loadStore(){try{return JSON.parse(localStorage.getItem('financedesk')||'[]');}catch(e){return[];}}
+function saveStore(a){try{localStorage.setItem('financedesk',JSON.stringify(a));}catch(e){}}
+function saveCurrent(){if(!LOAN){alert('Run a calculation first.');return;}const name=prompt('Name this loan:','HL '+inWords(LOAN.P));if(!name)return;
+  const arr=loadStore();arr.unshift({name,P:LOAN.P,annual:LOAN.annual,n:LOAN.n,emi:LOAN.emi,startDate:LOAN.startDate,interest:LOAN.sched.totalInt,ts:Date.now()});saveStore(arr);renderSaved();alert('Saved.');}
+function renderSaved(){const arr=loadStore(),c=$('savedList');if(!arr.length){c.innerHTML='<div class="empty">No saved loans yet. Calculate a loan and tap “Save”.</div>';return;}
+  c.innerHTML=arr.map((l,i)=>`<div class="saveitem"><div onclick="reloadLoan(${i})" style="flex:1;cursor:pointer"><div class="nm">${l.name}</div><div class="meta num">${money(l.P)} · ${l.annual.toFixed(2)}% · ${fmtTenure(l.n)} · EMI ${money(l.emi)}</div></div><button class="btn btn-ghost btn-sm" style="flex:0" onclick="delLoan(${i})">Delete</button></div>`).join('');}
+function reloadLoan(i){const l=loadStore()[i];if(!l)return;$('solveFor').value='emi';syncSolveFor();$('amount').value=Math.round(l.P);inWordsSet();$('rate').value=l.annual.toFixed(2);$('termUnit').value='months';$('term').value=l.n;$('emiIn').value='';$('startDate').value=l.startDate||'';openCalc('emi');calcEMI();}
+function delLoan(i){const arr=loadStore();arr.splice(i,1);saveStore(arr);renderSaved();}
+
+/* ---- init ---- */
+(function init(){
+  buildTiles();
+  const today=new Date().toISOString().slice(0,10);$('startDate').value=today;
+  $('amountR').value=4000000;$('amount').value='';
+  addScenario('','','','');addScenario('','','','');
+  renderSaved();syncSolveFor();
+})();
+</script>
+
+<!-- ===================== PWA: install pill ===================== -->
+<style>
+  #installPill{position:fixed;right:14px;bottom:calc(82px + var(--safe));z-index:60;display:none;
+    align-items:center;gap:8px;background:var(--maroon);color:#fff;border:none;border-radius:24px;
+    padding:11px 16px;font:inherit;font-weight:700;font-size:13px;letter-spacing:.3px;cursor:pointer;
+    box-shadow:0 4px 16px rgba(94,20,32,.35)}
+  #installPill.show{display:flex;animation:fade .25s ease}
+  #installPill .x{margin-left:2px;opacity:.7;font-weight:400;font-size:16px;line-height:1}
+</style>
+<button id="installPill" aria-label="Install Finance Desk app">⤓ Install app<span class="x" id="installX" role="button" aria-label="Dismiss">×</span></button>
+
+<script>
+/* Register the service worker (offline + installability) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+
+/* Custom install prompt — boosts install reliability on Android Chrome */
+(function () {
+  var deferred = null;
+  var pill = document.getElementById('installPill');
+  var x = document.getElementById('installX');
+  var DISMISS_KEY = 'fd_install_dismissed';
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.navigator.standalone === true;
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    if (!isStandalone() && localStorage.getItem(DISMISS_KEY) !== '1') {
+      pill.classList.add('show');
+    }
+  });
+
+  pill.addEventListener('click', function (e) {
+    if (e.target === x) return;
+    if (!deferred) { pill.classList.remove('show'); return; }
+    deferred.prompt();
+    deferred.userChoice.finally(function () {
+      deferred = null;
+      pill.classList.remove('show');
+    });
+  });
+
+  x.addEventListener('click', function (e) {
+    e.stopPropagation();
+    pill.classList.remove('show');
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (err) {}
+  });
+
+  window.addEventListener('appinstalled', function () {
+    pill.classList.remove('show');
+    deferred = null;
+  });
+})();
+</script>
+</body>
+</html>
