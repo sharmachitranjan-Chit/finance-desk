@@ -1093,9 +1093,11 @@ function delLoan(i){const arr=loadStore();arr.splice(i,1);saveStore(arr);renderS
 /* Register the service worker (offline + installability) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function (err) {
-      console.warn('Service worker registration failed:', err);
-    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(function (reg) { reg.update(); })
+      .catch(function (err) {
+        console.warn('Service worker registration failed:', err);
+      });
   });
 }
 
